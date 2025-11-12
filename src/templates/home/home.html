@@ -224,31 +224,83 @@
   <!-- Contenedor de productos -->
   <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4" id="productosContainer">
     {% for producto in productos %}
-    <div class="col producto-item" data-categoria="{{ producto.id_categoria }}" data-nombre="{{ producto.nombre|lower }}">
-      <div class="product-card">
-        <div class="product-image-container">
-          {% if producto.imagen %}
-            <img src="{{ producto.imagen }}" alt="{{ producto.nombre }}" class="product-image">
+      <div class="col producto-item" data-categoria="{{ producto.id_categoria }}" data-nombre="{{ producto.nombre|lower }}">
+        <div class="product-card">
+          
+          <!-- 📸 IMAGEN O MINIATURA -->
+          <div class="product-image-container">
+            {% if producto.id_categoria == 4 %}
+              {% if producto.imagen %}
+                <img src="{{ producto.imagen }}" alt="{{ producto.nombre }}" class="product-image">
+              {% elif producto.url_video %}
+                <iframe class="w-100 h-100" style="border: none;"
+                        src="{{ producto.url_video | replace('watch?v=', 'embed/') }}" 
+                        allowfullscreen></iframe>
+              {% else %}
+                <img src="{{ url_for('static', filename='img/default_video.jpg') }}" 
+                    alt="Miniatura del videotutorial" class="product-image">
+              {% endif %}
+            {% else %}
+              {% if producto.imagen %}
+                <img src="{{ producto.imagen }}" alt="{{ producto.nombre }}" class="product-image">
+              {% else %}
+                <i class="bi bi-image no-image-placeholder"></i>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          <!-- 🏷️ CATEGORÍA -->
+          {% if producto.id_categoria == 4 %}
+            <div class="product-category" style="background: linear-gradient(135deg, #6a11cb, #2575fc);">Tutorial</div>
+          {% elif producto.id_categoria == 5 %}
+            <div class="product-category" style="background: linear-gradient(135deg, #00b09b, #96c93d);">Material</div>
           {% else %}
-            <i class="bi bi-image no-image-placeholder"></i>
+            <div class="product-category">Producto</div>
+          {% endif %}
+
+          <!-- 🧾 INFO -->
+          <div class="product-name">{{ producto.nombre }}</div>
+
+          {% if producto.id_categoria == 4 %}
+            {% if producto.nivel_dificultad %}
+              <div class="product-price text-secondary">🎯 Dificultad: {{ producto.nivel_dificultad }}</div>
+            {% endif %}
+
+            {% if producto.calificacion_promedio %}
+              <div class="product-status mt-2">
+                {% for i in range(1, 6) %}
+                  {% if i <= producto.calificacion_promedio %}
+                    <i class="bi bi-star-fill text-warning"></i>
+                  {% else %}
+                    <i class="bi bi-star text-muted"></i>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <a href="{{ url_for('videotutoriales_bp.detalle_video', id_video=producto.id_producto|int) }}" 
+              class="btn-vermas">Ver tutorial</a>
+
+          {% elif producto.id_categoria == 5 %}
+            <div class="product-price">${{ "%.2f"|format(producto.precio) }}</div>
+            <a href="{{ url_for('productos_bp.detalle_producto', id_producto=producto.id_producto) }}" class="btn-vermas">Ver más</a>
+
+          {% else %}
+            <div class="product-price">${{ "%.2f"|format(producto.precio) }}</div>
+            <div class="product-status">
+              {% if producto.disponible %}
+                <span class="status-badge status-available">✓ Disponible</span>
+              {% else %}
+                <span class="status-badge status-unavailable">✗ No disponible</span>
+              {% endif %}
+              {% if producto.es_personalizable %}
+                <span class="status-badge status-customizable">🎨 Personalizable</span>
+              {% endif %}
+            </div>
+            <a href="{{ url_for('productos_bp.detalle_producto', id_producto=producto.id_producto) }}" class="btn-vermas">Ver más</a>
           {% endif %}
         </div>
-        <div class="product-category">Producto</div>
-        <div class="product-name">{{ producto.nombre }}</div>
-        <div class="product-price">${{ "%.2f"|format(producto.precio) }}</div>
-        <div class="product-status">
-          {% if producto.disponible %}
-            <span class="status-badge status-available">✓ Disponible</span>
-          {% else %}
-            <span class="status-badge status-unavailable">✗ No disponible</span>
-          {% endif %}
-          {% if producto.es_personalizable %}
-            <span class="status-badge status-customizable">🎨 Personalizable</span>
-          {% endif %}
-        </div>
-        <a href="{{ url_for('productos_bp.detalle_producto', id=producto.id_producto) }}" class="btn-vermas">Ver más</a>
       </div>
-    </div>
     {% endfor %}
   </div>
 

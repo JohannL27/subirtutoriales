@@ -31,15 +31,15 @@ def productos():
         flash(f"Error al cargar los productos: {str(e)}", "danger")
         return render_template('producto/productos.html', productos=[])
 
-@productos_bp.route('/producto/<int:id>', endpoint='detalle_producto')
-def detalle_producto(id):
+@productos_bp.route('/producto/<int:id_producto>', endpoint='detalle_producto')
+def detalle_producto(id_producto):
     try:
-        print(f"Buscando producto con ID: {id}")
-        producto = ModelProducto.get_by_id(current_app.db, id)
+        print(f"Buscando producto con ID: {id_producto}")
+        producto = ModelProducto.get_by_id(current_app.db, id_producto)
 
         if not producto:
             flash("Producto no encontrado", "error")
-            return redirect(url_for('productos'))
+            return redirect(url_for('productos_bp.productos'))
 
         print(f"Producto encontrado: {producto.nombre}")
         return render_template('producto/detalle_producto.html', producto=producto)
@@ -47,7 +47,8 @@ def detalle_producto(id):
     except Exception as e:
         print(f"Error en detalle_producto: {e}")
         flash(f"Error al cargar el producto: {str(e)}", "error")
-        return redirect(url_for('productos'))
+        return redirect(url_for('productos_bp.productos'))
+
 
 @productos_bp.route('/productos/categoria/<int:id_categoria>', endpoint='productos_por_categoria')
 def productos_por_categoria(id_categoria):
@@ -325,3 +326,19 @@ def registrar_formulario(id_producto):
     except Exception as e:
         print(f"❌ Error al registrar formulario: {e}")
         return jsonify(success=False, message=str(e)), 500
+    
+@productos_bp.route('/fabricacion')
+def fabricacion():
+    cur = current_app.db.connection.cursor()
+    cur.execute("""
+        SELECT p.id_producto, p.nombre, p.descripcion, p.imagen, u.nombre_usuario, p.es_personalizable
+        FROM productos p
+        LEFT JOIN usuarios u ON p.id_usuario = u.id_usuario
+        WHERE p.id_categoria = 1
+        ORDER BY p.id_producto DESC
+    """)
+    videos = cur.fetchall()
+    cur.close()
+
+    return render_template('navbar/fabricacion.html', videos=videos)
+    

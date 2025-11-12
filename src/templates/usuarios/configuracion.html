@@ -16,22 +16,33 @@
         box-shadow: 0 5px 15px rgba(0,0,0,0.1);
     }
     .nav-tabs {
+        display: flex;
+        flex-wrap: wrap;
         justify-content: center;
-        margin-bottom: 1.5rem;
+        gap: 0.5rem;
         border-bottom: none;
     }
+
+    .nav-tabs .nav-item {
+        flex: 1 1 calc(33.333% - 1rem); /* 3 pestañas por fila */
+        min-width: 150px;
+    }
+
     .nav-tabs .nav-link {
+        width: 100%;
+        text-align: center;
         font-weight: 500;
         color: #555;
         border: 1px solid #dee2e6;
-        margin: 0 0.25rem;
         border-radius: 0.5rem 0.5rem 0 0;
         background-color: #e9ecef;
         transition: 0.3s;
     }
+
     .nav-tabs .nav-link:hover {
         background-color: #d4d9df;
     }
+
     .nav-tabs .nav-link.active {
         color: #fff;
         background: linear-gradient(135deg, #0080FF, #3399FF);
@@ -51,6 +62,53 @@
     .tab-pane form .btn {
         font-weight: 600;
         margin-top: 0.5rem;
+    }
+    /* 🔧 Forzar estilo limpio en selects */
+    select.form-select {
+        background-color: #ffffff !important;
+        color: #212529 !important;
+        border: 1px solid #ced4da !important;
+        border-radius: 6px;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        -moz-box-shadow: none !important;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: none !important; /* elimina flecha nativa con degradado */
+        padding-right: 2rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* 🔽 Evita el fondo negro del menú desplegable */
+    select.form-select option {
+        background-color: #fff !important;
+        color: #212529 !important;
+    }
+
+    /* 🔘 Corrige la franja negra en algunos navegadores (pseudoelementos) */
+    select.form-select::-ms-expand {
+        display: none;
+    }
+    select.form-select:focus {
+        outline: none !important;
+        border-color: #80bdff !important;
+        box-shadow: 0 0 0 0.25rem rgba(0,123,255,.25) !important;
+    }
+
+    /* 🩶 Evita franja negra debajo (Chrome bug visual) */
+    select.form-select::after,
+    select.form-select::before {
+        content: none !important;
+        background: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Si hay un wrapper o div que genera la sombra */
+    .mb-3 select.form-select {
+        background-clip: padding-box !important;
+        overflow: visible !important;
     }
 </style>
 {% endblock %}
@@ -93,6 +151,16 @@
                 <i class="bi bi-lightbulb me-1"></i> Mis Sugerencias
             </button>
         </li>
+        <li class="nav-item">
+            <button class="nav-link" id="misvideos-tab" data-bs-toggle="tab" data-bs-target="#misvideos" type="button" role="tab">
+                <i class="bi bi-collection-play me-1"></i> Mis Videotutoriales
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="misproductos-tab" data-bs-toggle="tab" data-bs-target="#misproductos" type="button" role="tab">
+                <i class="bi bi-box-seam me-1"></i> Mis Productos
+            </button>
+        </li>
     </ul>
 
     <div class="tab-content">
@@ -126,70 +194,129 @@
 
         <!-- SUBIR PRODUCTOS -->
         <div class="tab-pane fade" id="productos" role="tabpanel">
-            <form action="{{ url_for('api_bp.api_productos') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ url_for('usuarios_bp.subir_producto') }}" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="mb-3">
                     <label class="form-label">Nombre del Producto</label>
-                    <input type="text" class="form-control" name="nombre">
+                    <input type="text" class="form-control" name="nombre" required>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Descripción</label>
-                    <textarea class="form-control" name="descripcion"></textarea>
+                    <textarea class="form-control" name="descripcion" rows="3" required></textarea>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Precio</label>
-                    <input type="number" step="0.01" class="form-control" name="precio">
+                    <input type="number" step="0.01" class="form-control" name="precio" required>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Categoría</label>
-                    <select class="form-select" name="id_categoria">
+                    <select class="form-select" name="id_categoria" required>
+                        <option value="" disabled selected>Selecciona una categoría</option>
                         {% for categoria in categorias %}
-                        <option value="{{ categoria.id_categoria }}">{{ categoria.nombre }}</option>
+                            {% if categoria.id_categoria != 4 %}
+                                <option value="{{ categoria.id_categoria }}">{{ categoria.nombre }}</option>
+                            {% endif %}
                         {% endfor %}
                     </select>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Imagen</label>
-                    <input type="file" class="form-control" name="imagen">
+                    <input type="file" class="form-control" name="imagen" accept="image/*">
                 </div>
+
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" name="disponible" checked>
                     <label class="form-check-label">Disponible</label>
                 </div>
+
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" name="es_personalizable">
                     <label class="form-check-label">Es Personalizable</label>
                 </div>
+
                 <button type="submit" class="btn btn-success w-100">Subir Producto</button>
             </form>
         </div>
 
+
         <!-- SUBIR VIDEOS -->
         <div class="tab-pane fade" id="videos" role="tabpanel">
-            <form action="{{ url_for('api_bp.api_eventos') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ url_for('usuarios_bp.subir_video') }}" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Título -->
                 <div class="mb-3">
-                    <label class="form-label">Título del Video</label>
-                    <input type="text" class="form-control" name="titulo">
+                    <label class="form-label">Título del Videotutorial</label>
+                    <input type="text" class="form-control" name="titulo" required>
                 </div>
+
+                <!-- Descripción -->
                 <div class="mb-3">
                     <label class="form-label">Descripción</label>
-                    <textarea class="form-control" name="descripcion"></textarea>
+                    <textarea class="form-control" name="descripcion" rows="2" required></textarea>
                 </div>
+
+                <!-- Tipo y Nivel de dificultad -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tipo de video</label>
+                        <select class="form-select" name="tipo" required>
+                            <option value="" disabled selected>Selecciona tipo</option>
+                            <option value="publico">Público</option>
+                            <option value="privado">Privado</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nivel de dificultad</label>
+                        <select class="form-select" name="nivel_dificultad" required>
+                            <option value="" disabled selected>Selecciona nivel</option>
+                            <option value="Básico">Básico</option>
+                            <option value="Intermedio">Intermedio</option>
+                            <option value="Avanzado">Avanzado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Duración y Herramientas -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Duración</label>
+                        <input type="text" class="form-control" name="duracion" placeholder="Ej: 10 minutos">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Herramientas necesarias</label>
+                        <input type="text" class="form-control" name="herramientas" placeholder="Tijeras, cinta, flores...">
+                    </div>
+                </div>
+
+                <!-- Instrucciones -->
                 <div class="mb-3">
-                    <label class="form-label">Tipo</label>
-                    <select class="form-select" name="tipo">
-                        <option value="publico">Público</option>
-                        <option value="privado">Privado</option>
-                        <option value="premium">Premium</option>
-                    </select>
+                    <label class="form-label">Instrucciones</label>
+                    <textarea class="form-control" name="instrucciones" rows="3" placeholder="Describe los pasos principales del tutorial..."></textarea>
                 </div>
+
+                <!-- Video o URL -->
                 <div class="mb-3">
-                    <label class="form-label">URL o archivo del video</label>
-                    <input type="text" class="form-control mb-2" name="url">
-                    <input type="file" class="form-control" name="archivo">
+                    <label class="form-label">Sube el video o pega una URL de YouTube</label>
+                    <input type="file" class="form-control mb-2" name="archivo" accept="video/*">
+                    <input type="url" class="form-control" name="url" placeholder="https://youtube.com/...">
                 </div>
-                <button type="submit" class="btn btn-warning w-100">Subir Video</button>
+
+                <!-- Miniatura -->
+                <div class="mb-3">
+                    <label class="form-label">Miniatura del videotutorial</label>
+                    <input type="file" class="form-control" name="imagen" accept="image/*">
+                </div>
+
+                <button type="submit" class="btn btn-warning w-100">
+                    <i class="bi bi-upload"></i> Subir Videotutorial
+                </button>
             </form>
         </div>
 
@@ -241,6 +368,47 @@
             {% else %}
             <div class="alert alert-info text-center">Aún no has enviado sugerencias.</div>
             {% endif %}
+        </div>
+
+        <!-- 🎬 MIS VIDEOTUTORIALES -->
+        <div class="tab-pane fade" id="misvideos" role="tabpanel">
+            <h5 class="mb-3 text-center"><i class="bi bi-collection-play"></i> Mis Videotutoriales</h5>
+
+            <div class="text-center mb-3">
+                <a href="{{ url_for('usuarios_bp.mis_videos') }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-right-circle"></i> Ver todos mis videos
+                </a>
+            </div>
+
+            <p class="text-muted text-center">Aquí puedes revisar y gestionar tus videotutoriales subidos.</p>
+            <p class="text-center">
+                <i class="bi bi-info-circle text-secondary"></i> Si deseas editar o eliminar un video, entra al panel de gestión.
+            </p>
+        </div>
+
+        <div class="tab-pane fade" id="misproductos" role="tabpanel">
+        <h5 class="mb-3"><i class="bi bi-box-seam"></i> Mis Productos</h5>
+        <div class="row">
+            {% for p in productos_usuario %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm">
+                <img src="{{ p.imagen or url_for('static', filename='img/default_product.jpg') }}" class="card-img-top" alt="{{ p.nombre }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ p.nombre }}</h5>
+                    <p class="card-text text-muted">{{ p.descripcion }}</p>
+                    <p><strong>${{ "%.2f"|format(p.precio) }}</strong></p>
+                    <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('productos_bp.detalle_producto', id=p.id_producto) }}" class="btn btn-primary btn-sm">Ver</a>
+                    <a href="{{ url_for('usuarios_bp.editar_producto', id_producto=p.id_producto) }}" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+                    </div>
+                </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if not productos_usuario %}
+            <div class="alert alert-info text-center mt-3">Aún no has subido productos.</div>
+        {% endif %}
         </div>
     </div>
 </div>

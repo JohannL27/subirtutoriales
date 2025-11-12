@@ -64,6 +64,8 @@ def create_app():
     from src.routes.suscripciones import suscripciones_bp
     from src.routes.personalizacion import personalizacion_bp
     from src.routes.sugerencias import sugerencias_bp
+    from src.routes.fabricacion import fabricacion_bp
+    from src.routes.videotutoriales import videotutoriales_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(home_bp)
@@ -75,6 +77,9 @@ def create_app():
     app.register_blueprint(carrito_bp)
     app.register_blueprint(suscripciones_bp, url_prefix="/suscripciones")
     app.register_blueprint(sugerencias_bp, url_prefix="/sugerencias")
+    app.register_blueprint(fabricacion_bp, url_prefix="/fabricacion")
+    app.register_blueprint(videotutoriales_bp, url_prefix="/videotutoriales")
+    
 
     # ------------------ EXENCIONES CSRF ------------------
     csrf_exempt_endpoints = [
@@ -85,7 +90,8 @@ def create_app():
         'admin_bp.admin_eliminar_producto',
         'admin_bp.admin_agregar_producto',
         'usuario_bp.actualizar_perfil',
-        'api_bp.api_eventos',
+        'api_bp.api_eventos',           # ✅ ya lo tienes, sirve si el formulario apunta ahí
+        'usuarios_bp.subir_video',      # ✅ agrega esta línea si tu blueprint es usuarios_bp
         'carrito_bp.agregar',
         'carrito_bp.vaciar',
         'carrito_bp.eliminar',
@@ -99,7 +105,8 @@ def create_app():
         'productos_bp.guardar_texto_personalizado',
         'productos_bp.subir_boceto',
         'productos_bp.guardar_plantilla',
-        'productos_bp.registrar_formulario' 
+        'productos_bp.registrar_formulario',
+        'videotutoriales_bp.calificar_video'
     ]
 
     for ep in csrf_exempt_endpoints:
